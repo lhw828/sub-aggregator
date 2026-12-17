@@ -394,11 +394,29 @@ def parse_single_link(link: str) -> Node | None:
     return None
 
 
+def _strip_yaml_tags(content: str) -> str:
+    """
+    移除 YAML 中的自定义标签，避免 SafeLoader 报 'could not determine a
+    constructor for the tag' 错误。常见如 `!<str> 123`、`!!python/...`、`!local ...`。
+    仅去掉标签 token，保留其后的值。
+    """
+    # verbatim 形式 !<xxx>
+    content = re.sub(r"!<[^>\s]+>\s*", "", content)
+    # 缩写形式 !!xxx 或 !xxx（出现在 key: 之后或序列项 - 之后）
+    content = re.sub(r"(:\s*)!(?:![A-Za-z0-9_\-/]+|[A-Za-z0-9_\-/]+)\s+", r"\1", content)
+    content = re.sub(r"(^\s*-\s*)!(?:![A-Za-z0-9_\-/]+|[A-Za-z0-9_\-/]+)\s+", r"\1", content, flags=re.M)
+    return content
+
+
 def parse_clash_yaml(content: str) -> list[Node]:
     """解析 Clash YAML 配置"""
     nodes = []
     try:
-        data = yaml.safe_load(content)
+        try:
+            data = yaml.safe_load(content)
+        except yaml.constructor.ConstructorError:
+            # 含自定义标签（如 !<str>）时，去除标签后重试
+            data = yaml.safe_load(_strip_yaml_tags(content))
         if not data or "proxies" not in data:
             return nodes
         for proxy in data["proxies"]:

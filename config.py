@@ -3,32 +3,26 @@
 """
 
 # ============ 上游订阅源 ============
+# 注意：以下路径均经过 2026-12 实测验证可正常抓取并解析。
+# 许多原仓库（NoMoreWalls / Epodonios / soroushmirzaei / MhdiTaheri /
+# barry-far / wzzemm / aaronpxf / rxsweet / mksshare / ermaozi / 等）已删除、
+# 改名或迁移，原链接 404，已替换为当前有效的等价源。
 UPSTREAM_SOURCES = [
-    # --- 用户指定的源 ---
+    # --- 用户原始需求中仍有效的源（已修正路径/分支） ---
     {
-        "name": "x.sub",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xJins/x.sub/main/README.md",
-        "format": "auto",  # auto | clash | v2ray | base64
-    },
-    {
-        "name": "rxsweet/proxies",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/rxsweet/proxies/main/README.md",
-        "format": "auto",
-    },
-    {
-        "name": "mksshare",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mksshare/mksshare.github.io/main/README.md",
-        "format": "auto",
-    },
-    {
-        "name": "mfbpn/proxy-minging",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mfbpn/proxy-minging/main/README.md",
-        "format": "auto",
-    },
-    {
-        "name": "ripaojiedian/freenode",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ripaojiedian/freenode/main/prices",
+        "name": "0xJins/x.sub",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xJins/x.sub/main/sub.txt",
         "format": "v2ray",
+    },
+    {
+        "name": "ripaojiedian/freenode(sub)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub",
+        "format": "v2ray",
+    },
+    {
+        "name": "ripaojiedian/freenode(clash)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ripaojiedian/freenode/main/clash",
+        "format": "clash",
     },
     {
         "name": "passcro",
@@ -37,32 +31,17 @@ UPSTREAM_SOURCES = [
     },
     {
         "name": "jwy2008/clash",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/jwy2008/clash/master/data%2020230209",
-        "format": "v2ray",
-    },
-    {
-        "name": "ronghuaxueleng/get_v2",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ronghuaxueleng/get_v2/main/README.md",
-        "format": "auto",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/jwy2008/clash/main/data/clash.yaml",
+        "format": "clash",
     },
     {
         "name": "imohammadkhalili/V2RAY",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/imohammadkhalili/V2RAY/main/MKV2RAY",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/imohammadkhalili/V2RAY/main/Mkhalili",
         "format": "v2ray",
-    },
-    {
-        "name": "ermaozi01/free_clash_vpn",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/main/README.md",
-        "format": "auto",
     },
     {
         "name": "itxve/fetch-clash-node",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/itxve/fetch-clash-node/main/haoye",
-        "format": "v2ray",
-    },
-    {
-        "name": "openRunner/clash-freenode",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/openRunner/clash-freenode/main/clash/config.yaml",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/itxve/fetch-clash-node/main/node/merge.yaml",
         "format": "clash",
     },
     {
@@ -76,20 +55,20 @@ UPSTREAM_SOURCES = [
         "format": "v2ray",
     },
     {
-        "name": "barry-far/V2ray-Configs",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+        "name": "mfbpn/mfbpn_nodes(base64)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mfbpn/mfbpn_nodes/main/sub/sub_merge_base64.txt",
         "format": "v2ray",
     },
+    # --- 补充的当前活跃源 ---
     {
-        "name": "mfbpn/mfbpn_nodes",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mfbpn/mfbpn_nodes/main/sub/sub_merge_clash.yaml",
-        "format": "clash",
-    },
-    # --- 补充的活跃源 ---
-    {
-        "name": "Ruk1ng001/freeSub",
+        "name": "Ruk1ng001/freeSub(clash)",
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/clash.yaml",
         "format": "clash",
+    },
+    {
+        "name": "Ruk1ng001/freeSub(v2ray)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
+        "format": "v2ray",
     },
     {
         "name": "Au1rxx/free-vpn-subscriptions",
@@ -97,78 +76,28 @@ UPSTREAM_SOURCES = [
         "format": "clash",
     },
     {
-        "name": "NoMoreWalls/list",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/NoMoreWalls/list/refs/heads/main/list.txt",
-        "format": "v2ray",
-    },
-    {
-        "name": "Epodonios/v2ray-configs",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Full%20Config%20Sub",
-        "format": "v2ray",
-    },
-    {
-        "name": "soroushmirzaei/telegram-configs-collector",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/trojan",
-        "format": "v2ray",
-    },
-    {
-        "name": "soroushmirzaei/vless",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-        "format": "v2ray",
-    },
-    {
-        "name": "soroushmirzaei/vmess",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vmess",
-        "format": "v2ray",
-    },
-    {
-        "name": "MhdiTaheri/V2rayHub",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/MhdiTaheri/V2rayHub/main/Full",
-        "format": "v2ray",
-    },
-    {
-        "name": "sprintbd/proxy-v2",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/sprintbd/proxy-v2/master/README.md",
-        "format": "auto",
-    },
-    {
-        "name": "aaronpxf/clashfree",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/aaronpxf/clashfree/main/clash.yml",
+        "name": "yy1588133/proxy-pool(clash)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yy1588133/proxy-pool/main/clash.yaml",
         "format": "clash",
     },
     {
-        "name": "mtdx/v2rayConfig",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mtdx/v2rayConfig/master/README.md",
-        "format": "auto",
-    },
-    {
-        "name": "barry-far/V2ray-Configs-Split",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Splitted-By-Protocol/vless.txt",
+        "name": "yy1588133/proxy-pool(v2ray)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yy1588133/proxy-pool/main/v2ray.txt",
         "format": "v2ray",
     },
     {
-        "name": "wzzemm/raw",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/wzzemm/raw/main/subscriptions/base64.txt",
+        "name": "free18/v2ray(v2ray)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt",
         "format": "v2ray",
     },
     {
-        "name": "Fr33TnT/tnb",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Fr33TnT/tnb/main/v2ray.txt",
-        "format": "v2ray",
+        "name": "free18/v2ray(clash)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/c.yaml",
+        "format": "clash",
     },
     {
-        "name": "mahdibland/SingBox",
+        "name": "mahdibland/ShadowsocksAggregator",
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
-        "format": "v2ray",
-    },
-    {
-        "name": "Surfsb0t/MyScripts",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Surfsb0t/MyScripts/main/merged",
-        "format": "v2ray",
-    },
-    {
-        "name": "peonbigd/SurgePremiumUtils",
-        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/peonbigd/SurgePremiumUtils/main/config/config",
         "format": "v2ray",
     },
 ]
@@ -180,13 +109,13 @@ SPEED_TEST_URL = "http://www.gstatic.com/generate_204"
 TCP_TIMEOUT = 2.5
 # HTTP 代理测速超时（秒）
 PROXY_TIMEOUT = 6
-# 并发测速线程数
-TEST_CONCURRENCY = 120
+# 并发测速线程数（按要求调低并行，避免过载；配合更长的轮次时间上限尽量全测）
+TEST_CONCURRENCY = 40
 # 单轮测速最长等待（秒），超时后保留已完成结果继续
-TCP_ROUND_DEADLINE = 180
-PROXY_ROUND_DEADLINE = 240
-# 每轮最多测速的节点数（超出按地区/协议均匀抽样），控制总耗时
-MAX_TEST_NODES = 2000
+TCP_ROUND_DEADLINE = 600
+PROXY_ROUND_DEADLINE = 600
+# 每轮最多测速的节点数（设大以尽量全部进入测速；超出仍按协议均匀抽样兜底）
+MAX_TEST_NODES = 6000
 # 每个节点测速重试次数
 TEST_RETRIES = 2
 # 最低存活延迟阈值（毫秒），超过视为不可用
