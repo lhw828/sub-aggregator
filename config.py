@@ -177,11 +177,16 @@ UPSTREAM_SOURCES = [
 # 测速目标URL（用于判断节点是否真正可用）
 SPEED_TEST_URL = "http://www.gstatic.com/generate_204"
 # TCP 连通性检测超时（秒）
-TCP_TIMEOUT = 5
+TCP_TIMEOUT = 2.5
 # HTTP 代理测速超时（秒）
-PROXY_TIMEOUT = 8
+PROXY_TIMEOUT = 6
 # 并发测速线程数
-TEST_CONCURRENCY = 50
+TEST_CONCURRENCY = 120
+# 单轮测速最长等待（秒），超时后保留已完成结果继续
+TCP_ROUND_DEADLINE = 180
+PROXY_ROUND_DEADLINE = 240
+# 每轮最多测速的节点数（超出按地区/协议均匀抽样），控制总耗时
+MAX_TEST_NODES = 2000
 # 每个节点测速重试次数
 TEST_RETRIES = 2
 # 最低存活延迟阈值（毫秒），超过视为不可用

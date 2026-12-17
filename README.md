@@ -1,86 +1,187 @@
-# SubAggregator - 订阅聚合器
+<div align="center">
 
-自动抓取多个公开免费代理节点订阅源，去重、测速、排序后生成全新的合并订阅。
+# 🌐 SubAggregator
 
-## 功能
+**多源订阅聚合器** · 自动抓取 → 去重 → 测速 → 排序 → 重新分发
 
-- 支持 30+ 上游订阅源（含 GitHub 加速代理）
-- 自动解析 Clash YAML / V2Ray base64 / 明文链接格式
-- TCP + TLS + 协议握手 多层检测
-- 基于 server:port:protocol 指纹去重
-- 历史存活率统计（跨多轮）
-- 输出 Clash / V2Ray / sing-box 三种格式
-- 按地区自动分组
-- 内置 url-test 自动选最快节点
-- 支持定时循环 / 单次执行
+把分散的免费代理订阅源合并成一份干净、可用、按质量排序的全新订阅
 
-## 快速开始
+<br>
 
-### 本地运行
+[![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)](#-快速开始)
+[![Sources](https://img.shields.io/badge/上游源-33%2B-green)](#-上游订阅源)
+[![Formats](https://img.shields.io/badge/格式-Clash%20·%20V2Ray%20·%20sing--box-orange)](#-输出格式)
+[![Auto-Update](https://img.shields.io/badge/自动更新-每6小时-blue?logo=githubactions)](#-部署方式)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey)](#-免责声明)
+
+</div>
+
+---
+
+## ✨ 特性
+
+- **多源聚合** — 内置 33+ 活跃上游源，支持一键增删
+- **多格式解析** — 自动识别并解析 `Clash YAML` / `V2Ray base64` / 明文链接，支持 `vmess` `vless` `trojan` `ss` `hysteria2` 等协议
+- **指纹去重** — 基于 `protocol://server:port` 唯一标识，合并时剔除重复节点
+- **死链清理** — TCP 连通 + TLS 握手 + 协议级探测，三层检测剔除失效节点
+- **质量排序** — 综合「历史存活率 + 实测延迟」双维度排序，越稳定越快越靠前
+- **地区分组** — 自动从节点名识别国家/地区旗标，生成地区策略组
+- **自动选优** — 内置 `url-test` 策略组，客户端每 5 分钟实测并自动切换最快节点
+- **国内加速** — 抓取自动尝试 `gh-proxy` / `ghfast` / `jsDelivr` 等多镜像变体
+- **定时自治** — 支持本地循环、Docker、GitHub Actions 三种部署方式
+
+---
+
+## 🧩 工作原理
+
+```
+  ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐
+  │  抓取上游  │──▶│  格式解析  │──▶│   去重     │──▶│  测速排序  │──▶│  生成订阅  │
+  │  fetcher   │   │  多协议    │   │  fingerprint│   │  tester    │   │ generator  │
+  └────────────┘   └────────────┘   └────────────┘   └────────────┘   └────────────┘
+        │                                                      │
+   33+ 上游源                                          Clash / V2Ray / sing-box
+   多镜像加速                                          + 历史存活率快照
+```
+
+---
+
+## 📦 快速开始
+
+### 环境要求
+
+- Python 3.11+
+- 网络可访问上游订阅源（国内建议配置代理或依赖内置镜像加速）
+
+### 安装依赖
 
 ```bash
 pip install -r requirements.txt
-python main.py
 ```
 
-### 定时循环（每6小时自动更新）
+### 运行
 
 ```bash
+# 单次完整聚合（抓取 → 去重 → 测速 → 生成）
+python main.py
+
+# 快速模式（跳过测速，立即生成全部节点）
+python main.py --skip-test
+
+# 守护循环（每 6 小时自动更新）
 python main.py --loop --interval 6
 ```
 
-### 跳过测速（快速生成）
+运行完成后，合并订阅位于 `output/` 目录。
 
-```bash
-python main.py --skip-test
+---
+
+## 📤 输出格式
+
+| 文件 | 格式 | 适用客户端 |
+|:---:|:---|:---|
+| `output/clash.yaml` | Clash Meta | Clash Verge · FlClash · ClashX · Mihomo |
+| `output/v2ray.txt` | Base64 链接集 | v2rayN · v2rayNG · Shadowrocket · NekoBox |
+| `output/singbox.json` | sing-box JSON | sing-box · Hiddify · Karing |
+| `output/history.json` | 存活率快照 | 程序内部用于跨轮次计算稳定性 |
+
+Clash 订阅自动包含 **🚀 节点选择 / ⚡ 自动最快 / 🌍 各地区组 / ♻️ 手动选择** 策略组，开箱即用。
+
+---
+
+## 🚀 部署方式
+
+### 方案 A · GitHub Actions（推荐，免服务器）
+
+仓库已配置 [`.github/workflows/update.yml`](.github/workflows/update.yml)，**每 6 小时自动运行一次**并将结果推送回仓库，订阅链接直接走 GitHub Raw（可叠加国内镜像）。
+
+1. 将本仓库设为 **Private**，并确认 Actions 具备 **读写** 权限（Settings → Actions → General → Workflow permissions → *Read and write permissions*）
+2. 等待首次定时运行，或在 **Actions → Update Subscriptions → Run workflow** 手动触发
+3. 订阅地址（国内建议用 `gh-proxy` 前缀）：
+
+```
+# Clash
+https://gh-proxy.com/https://raw.githubusercontent.com/lhw828/sub-aggregator/main/output/clash.yaml
+
+# V2Ray / Shadowrocket
+https://gh-proxy.com/https://raw.githubusercontent.com/lhw828/sub-aggregator/main/output/v2ray.txt
+
+# sing-box
+https://gh-proxy.com/https://raw.githubusercontent.com/lhw828/sub-aggregator/main/output/singbox.json
 ```
 
-### Docker 部署
+### 方案 B · Docker 本地常驻
 
 ```bash
 docker compose up -d
 ```
 
-输出文件在 `./output/` 目录。
+`output/` 已挂载到宿主目录。如需对外提供 HTTP 订阅，取消 `docker-compose.yml` 中 `caddy` 服务注释，并加载附带的 `Caddyfile`，订阅地址即变为 `http://<你的IP>:9090/clash.yaml`。
 
-### 配合 Caddy 提供 HTTP 订阅
+---
 
-在 docker-compose.yml 中取消 caddy 服务的注释，订阅地址变为：
-- Clash: `http://你的IP:9090/clash.yaml`
-- V2Ray: `http://你的IP:9090/v2ray.txt`
-- sing-box: `http://你的IP:9090/singbox.json`
+## ⚙️ 配置项
 
-## 配置
+所有可调参数集中在 [`config.py`](config.py)：
 
-编辑 `config.py` 修改：
-- `UPSTREAM_SOURCES`: 上游订阅源列表
-- `FETCH_INTERVAL_HOURS`: 聚合间隔
-- `TEST_CONCURRENCY`: 测速并发数
-- `SORT_MODE`: 排序方式 (latency/availability/combined)
-- `FETCH_PROXY`: 抓取时使用的代理（如上游无法直连）
+| 参数 | 说明 | 默认值 |
+|:---|:---|:---|
+| `UPSTREAM_SOURCES` | 上游订阅源列表 | 33 个源 |
+| `FETCH_INTERVAL_HOURS` | 聚合间隔（小时） | `6` |
+| `TEST_CONCURRENCY` | 测速并发线程数 | `120` |
+| `MAX_TEST_NODES` | 单轮最大测速节点数（超出按协议均匀抽样） | `2000` |
+| `TCP_TIMEOUT` / `PROXY_TIMEOUT` | TCP / 代理探测超时（秒） | `2.5 / 6` |
+| `SORT_MODE` | 排序方式 `latency` `availability` `combined` | `combined` |
+| `DEDUP_MODE` | 去重方式 `fingerprint` `full` | `fingerprint` |
+| `FETCH_PROXY` | 抓取上游时使用的代理（留空直连） | `""` |
 
-## 自定义订阅源
+### 增删上游源
 
-在 `config.py` 的 `UPSTREAM_SOURCES` 列表中添加：
+在 `UPSTREAM_SOURCES` 中追加即可，`format` 可填 `auto` 让程序自动识别：
 
 ```python
 {
     "name": "MySource",
-    "url": "https://example.com/sub.txt",
-    "format": "auto",  # auto / clash / v2ray
+    "url": "https://gh-proxy.com/https://raw.githubusercontent.com/user/repo/main/sub.txt",
+    "format": "auto",   # auto / clash / v2ray
 },
 ```
 
-## 输出说明
+---
 
-| 文件 | 格式 | 适用客户端 |
-|------|------|------------|
-| output/clash.yaml | Clash Meta | Clash Verge, FlClash, ClashX |
-| output/v2ray.txt | Base64 链接集 | v2rayN, v2rayNG, Shadowrocket |
-| output/singbox.json | sing-box JSON | sing-box, Hiddify |
+## 🧭 上游订阅源
 
-## 注意事项
+> 涵盖 GitHub 仓库直链与 jsDelivr / CDN 镜像，均为公开免费资源，程序会自动尝试多镜像变体。
 
-- 仅供学习测试使用
-- 免费节点安全性无保障，不要用于敏感操作
-- 测速需要能直连目标端口，如果在墙内运行需配置 `FETCH_PROXY`
+<details>
+<summary><b>点击展开 33 个内置源</b></summary>
+
+| 源 | 类型 |
+|:---|:---|
+| `0xJins/x.sub` · `rxsweet/proxies` · `mksshare` · `mfbpn/proxy-minging` | 用户指定 |
+| `ripaojiedian/freenode` · `passcro` · `jwy2008/clash` · `ronghuaxueleng/get_v2` | 用户指定 |
+| `imohammadkhalili/V2RAY` · `ermaozi01/free_clash_vpn` · `itxve/fetch-clash-node` | 用户指定 |
+| `openRunner/clash-freenode` · `imyaoxp/clashnode` · `mahdibland/V2RayAggregator` | 用户指定 |
+| `barry-far/V2ray-Configs` · `mfbpn/mfbpn_nodes` | 用户指定 |
+| `Ruk1ng001/freeSub` · `Au1rxx/free-vpn-subscriptions` · `NoMoreWalls` | 补充活跃源 |
+| `Epodonios/v2ray-configs` · `soroushmirzaei`(trojan/vless/vmess) | 补充活跃源 |
+| `MhdiTaheri/V2rayHub` · `aaronpxf/clashfree` · `mtdx/v2rayConfig` | 补充活跃源 |
+| `wzzemm/raw` · `Fr33TnT/tnb` · `Surfsb0t/MyScripts` · `peonbigd` | 补充活跃源 |
+| `mahdibland/ShadowsocksAggregator` · `sprintbd/proxy-v2` | 补充活跃源 |
+
+</details>
+
+---
+
+## ⚠️ 免责声明
+
+- 本项目**仅供学习与网络调试测试使用**，请勿用于任何违反当地法律法规的行为。
+- 所有节点均来自互联网公开资源，本仓库仅做聚合、去重与测速，**不运行任何服务器**，不对节点的可用性与安全性负责。
+- 免费节点的运营者**可见你的全部流量**，切勿用于登录网银、支付或传输敏感信息。
+- 私有部署时请妥善保管 GitHub Token，**切勿提交**含密钥的文件（`.env` 已在 `.gitignore` 中排除）。
+
+---
+
+## 📄 License
+
+[MIT](LICENSE)

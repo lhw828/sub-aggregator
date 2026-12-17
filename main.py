@@ -25,7 +25,7 @@ def signal_handler(sig, frame):
 
 
 def run_once():
-    """执行一次完整的聚合流程"""
+    """执行一次完整的聚合流程（任何阶段失败都尽量产出订阅文件）"""
     print(f"\n{'='*60}")
     print(f"  订阅聚合器 - {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"{'='*60}")
@@ -39,11 +39,23 @@ def run_once():
     # 2. 去重
     nodes = deduplicate(nodes)
 
-    # 3. 测速
-    nodes = test_all_nodes(nodes)
+    # 3. 测速（失败则降级：按来源可信度赋中性可用值，仍生成文件）
+    try:
+        nodes = test_all_nodes(nodes)
+    except Exception as e:
+        print(f"[WARN] 测速阶段异常: {e}，降级为不测速模式")
+        # 仅用前 200 个节点作为兜底，避免空输出
+        for n in nodes[:200]:
+            n.alive = True
+            n.latency = 100
+            n.survival_rate = 0.5
 
-    # 4. 生成输出
-    write_output(nodes)
+    # 4. 生成输出（务必执行）
+    try:
+        write_output(nodes)
+    except Exception as e:
+        print(f"[ERROR] 生成输出失败: {e}")
+        return False
 
     # 统计
     alive = sum(1 for n in nodes if n.alive and n.latency > 0)

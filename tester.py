@@ -17,6 +17,7 @@ from config import (
     TCP_TIMEOUT, PROXY_TIMEOUT, TEST_CONCURRENCY,
     TEST_RETRIES, MAX_LATENCY_MS, MIN_SURVIVAL_RATE,
     SPEED_TEST_URL, SNAPSHOT_KEEP, DEDUP_MODE, OUTPUT_DIR,
+    TCP_ROUND_DEADLINE, PROXY_ROUND_DEADLINE, MAX_TEST_NODES,
 )
 from fetcher import Node
 
@@ -150,57 +151,131 @@ def _tls_check(server: str, port: int, sni: str = "", timeout: float = None) -> 
         return False, -1
 
 
-def run_tcp_round(nodes: list[Node]) -> dict[str, tuple[bool, float]]:
-    """一轮全量 TCP 检测"""
+def _run_round(nodes, worker, deadline, label) -> dict:
+    """
+    通用一轮并发检测：
+    - 严格使用线程池内部超时，避免 as_completed 因节点过多直接抛 TimeoutError 崩溃
+    - 超过 wall-clock deadline 后停止等待，保留已完成结果，未完成者按 (False, -1) 记
+    - 每个节点的 socket 超时由 worker 自身控制，确保不会无限阻塞
+    """
     results = {}
-    with ThreadPoolExecutor(max_workers=TEST_CONCURRENCY) as pool:
-        futures = {pool.submit(tcp_check, n.server, n.port): n for n in nodes}
-        for fut in as_completed(futures, timeout=120):
-            n = futures[fut]
-            try:
-                ok, ms = fut.result()
-                results[n.fingerprint] = (ok, ms)
-            except Exception:
-                results[n.fingerprint] = (False, -1)
-    return results
-
-
-def run_proxy_test_round(nodes: list[Node]) -> dict[str, tuple[bool, float]]:
-    """一轮全量代理测速"""
-    results = {}
-    with ThreadPoolExecutor(max_workers=TEST_CONCURRENCY) as pool:
-        futures = {pool.submit(test_node_http, n): n for n in nodes}
+    if not nodes:
+        return results
+    pool = ThreadPoolExecutor(max_workers=TEST_CONCURRENCY)
+    futures = {}
+    try:
+        for n in nodes:
+            futures[pool.submit(worker, n)] = n
+        deadline_ts = time.perf_counter() + deadline
         done_count = 0
-        for fut in as_completed(futures, timeout=300):
+        for fut in as_completed(futures):
             n = futures[fut]
-            done_count += 1
-            if done_count % 100 == 0:
-                print(f"  测速进度: {done_count}/{len(nodes)}")
             try:
-                ok, ms = fut.result()
-                results[n.fingerprint] = (ok, ms)
+                ok, ms = fut.result(timeout=1)
             except Exception:
-                results[n.fingerprint] = (False, -1)
+                ok, ms = False, -1
+            results[n.fingerprint] = (ok, ms)
+            done_count += 1
+            if done_count % 500 == 0:
+                print(f"  {label}: {done_count}/{len(nodes)}")
+            # 主动检查 wall-clock deadline
+            if time.perf_counter() > deadline_ts:
+                print(f"  {label}: 到达时间上限，已完成 {done_count}/{len(nodes)}，其余标记未测")
+                break
+    finally:
+        # 取消未开始的，不等待仍在运行的
+        for fut in futures:
+            fut.cancel()
+        pool.shutdown(wait=False, cancel_futures=True)
+    # 补全未写入结果（超时未完成）的节点
+    for n in nodes:
+        results.setdefault(n.fingerprint, (False, -1))
     return results
+
+
+def _tcp_worker(n: Node):
+    return tcp_check(n.server, n.port)
+
+
+def _proxy_worker(n: Node):
+    return test_node_http(n)
+
+
+def run_tcp_round(nodes: list[Node]) -> dict:
+    """一轮 TCP 连通检测（容错）"""
+    return _run_round(nodes, _tcp_worker, TCP_ROUND_DEADLINE, "TCP 进度")
+
+
+def run_proxy_test_round(nodes: list[Node]) -> dict:
+    """一轮代理握手测速（容错）"""
+    return _run_round(nodes, _proxy_worker, PROXY_ROUND_DEADLINE, "协议测速进度")
+
+
+def _sample_nodes(nodes: list[Node], limit: int) -> list[Node]:
+    """
+    超过上限时按协议轮转均匀抽样，保证多样性并控制总耗时。
+    limit <= 0 表示不限制。
+    """
+    if limit <= 0 or len(nodes) <= limit:
+        return nodes
+
+    buckets = defaultdict(list)
+    for n in nodes:
+        buckets[n.protocol].append(n)
+
+    protos = sorted(buckets.keys(), key=lambda p: -len(buckets[p]))
+    sampled = []
+    chosen = set()
+    cursor = {p: 0 for p in protos}
+
+    while len(sampled) < limit:
+        progressed = False
+        for p in protos:
+            if len(sampled) >= limit:
+                break
+            i = cursor[p]
+            if i < len(buckets[p]):
+                node = buckets[p][i]
+                cursor[p] += 1
+                if node.fingerprint not in chosen:
+                    chosen.add(node.fingerprint)
+                    sampled.append(node)
+                    progressed = True
+        if not progressed:
+            break
+
+    # 兜底：不足则顺序补
+    if len(sampled) < limit:
+        for n in nodes:
+            if n.fingerprint not in chosen:
+                chosen.add(n.fingerprint)
+                sampled.append(n)
+                if len(sampled) >= limit:
+                    break
+    return sampled[:limit]
 
 
 def load_history() -> dict:
-    """加载历史快照用于计算存活率"""
+    """加载历史快照用于计算存活率（JSON 存为 list，加载还原为 set）"""
     history_file = os.path.join(OUTPUT_DIR, "history.json")
     if os.path.exists(history_file):
-        with open(history_file, "r") as f:
-            return json.load(f)
+        try:
+            with open(history_file, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            return {ts: set(fps) for ts, fps in raw.items()}
+        except Exception:
+            return {}
     return {}
 
 
 def save_history(history: dict):
-    """保存历史快照"""
+    """保存历史快照（set 序列化为 list）"""
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     history_file = os.path.join(OUTPUT_DIR, "history.json")
     # 只保留最近 N 次
     keys = sorted(history.keys(), reverse=True)[:SNAPSHOT_KEEP]
-    trimmed = {k: history[k] for k in keys}
-    with open(history_file, "w") as f:
+    trimmed = {k: sorted(history[k]) for k in keys}
+    with open(history_file, "w", encoding="utf-8") as f:
         json.dump(trimmed, f)
 
 
@@ -214,13 +289,18 @@ def test_all_nodes(nodes: list[Node]) -> list[Node]:
     """
     print(f"\n=== 开始测速 ({len(nodes)} 节点, 并发={TEST_CONCURRENCY}) ===")
 
+    # 控制单轮测速规模，避免节点过多导致超时崩溃
+    test_set = _sample_nodes(nodes, MAX_TEST_NODES)
+    if len(test_set) < len(nodes):
+        print(f"抽样测速: {len(nodes)} -> {len(test_set)} 节点（上限 {MAX_TEST_NODES}）")
+
     # 第一轮: TCP 连通性
-    tcp_results = run_tcp_round(nodes)
+    tcp_results = run_tcp_round(test_set)
     tcp_alive = sum(1 for v in tcp_results.values() if v[0])
-    print(f"TCP 存活: {tcp_alive}/{len(nodes)}")
+    print(f"TCP 存活: {tcp_alive}/{len(test_set)}")
 
     # 只对 TCP 存活的做协议级检测
-    alive_nodes = [n for n in nodes if tcp_results.get(n.fingerprint, (False, -1))[0]]
+    alive_nodes = [n for n in test_set if tcp_results.get(n.fingerprint, (False, -1))[0]]
     print(f"进入协议检测: {len(alive_nodes)} 节点")
 
     proxy_results = run_proxy_test_round(alive_nodes)

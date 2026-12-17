@@ -114,28 +114,51 @@ def quote_if_needed(s: str) -> str:
     return quote(s, safe="")
 
 
-def fetch_url(url: str, timeout: int = 30) -> str:
-    """尝试多个CDN代理抓取URL内容"""
-    # 提取原始 GitHub URL 用于代理尝试
+def _url_variants(url: str) -> list[str]:
+    """
+    针对一个 GitHub 资源 URL，生成多种访问变体（国内代理 + 直连 + jsDelivr）。
+    兼容 raw.githubusercontent 与 github.com。
+    """
+    variants = [url]
+    # 去掉已知代理前缀，得到原始 URL
     original = url
-    for proxy in CDN_PROXIES:
-        if url.startswith("https://gh-proxy.com/") and proxy != "https://gh-proxy.com/":
-            # 用其他代理尝试
-            real_url = url[len("https://gh-proxy.com/"):]
-            test_url = proxy + real_url if proxy else real_url
-        elif proxy and not url.startswith(proxy):
-            test_url = proxy + url
-        else:
-            test_url = url
+    for prefix in ("https://gh-proxy.com/", "https://ghfast.top/"):
+        if original.startswith(prefix):
+            original = original[len(prefix):]
+    if original not in variants:
+        variants.append(original)
 
+    # 解析 raw.githubusercontent / github .../raw 形式，构造 jsDelivr
+    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)", original)
+    if not m:
+        m = re.match(r"https://github\.com/([^/]+)/([^/]+)/raw/([^/]+)/(.+)", original)
+    if m:
+        owner, repo, branch, path = m.groups()
+        jd = f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}"
+        if jd not in variants:
+            variants.append(jd)
+
+    # 为原始 URL 追加常用国内代理前缀
+    for pfx in ("https://gh-proxy.com/", "https://ghfast.top/"):
+        cand = pfx + original
+        if cand not in variants:
+            variants.append(cand)
+    return variants
+
+
+def fetch_url(url: str, timeout: int = 25) -> str:
+    """按多种镜像变体依次尝试抓取，返回首个成功内容"""
+    proxies = {}
+    if FETCH_PROXY:
+        proxies = {"http": FETCH_PROXY, "https": FETCH_PROXY}
+
+    for test_url in _url_variants(url):
         try:
-            proxies = {}
-            if FETCH_PROXY:
-                proxies = {"http": FETCH_PROXY, "https": FETCH_PROXY}
             resp = requests.get(test_url, timeout=timeout, headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept": "*/*",
             }, proxies=proxies, allow_redirects=True)
-            if resp.status_code == 200:
+            if resp.status_code == 200 and resp.text:
                 return resp.text
         except Exception:
             continue
