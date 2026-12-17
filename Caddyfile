@@ -1,0 +1,12 @@
+:9090 {
+    root * /srv
+    file_server browse
+    header /clash.yaml {
+        Content-Disposition "attachment; filename=clash.yaml"
+        profile-update-interval 6
+    }
+    header /v2ray.txt {
+        Content-Type "text/plain; charset=utf-8"
+        profile-update-interval 6
+    }
+}

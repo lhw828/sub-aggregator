@@ -1,0 +1,115 @@
+"""
+订阅聚合器 - 主入口
+支持: 单次运行 / 定时循环 / 守护进程模式
+"""
+
+import argparse
+import sys
+import time
+import signal
+from datetime import datetime, timezone
+
+from config import FETCH_INTERVAL_HOURS
+from fetcher import fetch_all
+from tester import deduplicate, test_all_nodes
+from generator import write_output
+
+
+running = True
+
+
+def signal_handler(sig, frame):
+    global running
+    print("\n[SIGNAL] 收到停止信号，将在本轮结束后退出...")
+    running = False
+
+
+def run_once():
+    """执行一次完整的聚合流程"""
+    print(f"\n{'='*60}")
+    print(f"  订阅聚合器 - {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"{'='*60}")
+
+    # 1. 抓取上游
+    nodes = fetch_all()
+    if not nodes:
+        print("[ERROR] 未抓取到任何节点")
+        return False
+
+    # 2. 去重
+    nodes = deduplicate(nodes)
+
+    # 3. 测速
+    nodes = test_all_nodes(nodes)
+
+    # 4. 生成输出
+    write_output(nodes)
+
+    # 统计
+    alive = sum(1 for n in nodes if n.alive and n.latency > 0)
+    protocols = {}
+    for n in nodes:
+        if n.alive and n.latency > 0:
+            protocols[n.protocol] = protocols.get(n.protocol, 0) + 1
+
+    print(f"\n可用协议分布:")
+    for p, c in sorted(protocols.items(), key=lambda x: -x[1]):
+        print(f"  {p}: {c}")
+
+    return True
+
+
+def run_loop(interval_hours: float):
+    """定时循环模式"""
+    global running
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+
+    print(f"[DAEMON] 启动循环模式，间隔 {interval_hours} 小时")
+    while running:
+        success = run_once()
+        if not success:
+            print("[WARN] 本轮失败，30秒后重试")
+            time.sleep(30)
+            continue
+
+        next_time = time.time() + interval_hours * 3600
+        print(f"\n[NEXT] 下次运行: {datetime.fromtimestamp(next_time, tz=timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        print(f"  等待 {interval_hours} 小时... (Ctrl+C 退出)")
+
+        # 分段 sleep 以便响应中断
+        elapsed = 0
+        while elapsed < interval_hours * 3600 and running:
+            time.sleep(min(60, interval_hours * 3600 - elapsed))
+            elapsed += 60
+
+
+def main():
+    parser = argparse.ArgumentParser(description="订阅聚合器 - 抓取/去重/测速/生成")
+    parser.add_argument("--loop", action="store_true", help="定时循环模式")
+    parser.add_argument("--interval", type=float, default=FETCH_INTERVAL_HOURS, help="循环间隔(小时)")
+    parser.add_argument("--skip-test", action="store_true", help="跳过测速（仅抓取和去重）")
+    parser.add_argument("--fetch-only", action="store_true", help="仅执行一次抓取")
+    args = parser.parse_args()
+
+    if args.skip_test:
+        import tester
+        # 替换测速函数为空操作
+        original_test = tester.test_all_nodes
+        def no_test(nodes):
+            for n in nodes:
+                n.alive = True
+                n.latency = 100
+                n.survival_rate = 1.0
+            return nodes
+        tester.test_all_nodes = no_test
+
+    if args.loop:
+        run_loop(args.interval)
+    else:
+        success = run_once()
+        sys.exit(0 if success else 1)
+
+
+if __name__ == "__main__":
+    main()

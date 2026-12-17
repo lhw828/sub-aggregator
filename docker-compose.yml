@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  sub-aggregator:
+    build: .
+    container_name: sub-aggregator
+    restart: unless-stopped
+    volumes:
+      - ./output:/app/output
+    environment:
+      - TZ=Asia/Shanghai
+    command: ["python", "main.py", "--loop", "--interval", "6"]
+    # 如需 Web 服务托管订阅文件，取消下方注释并安装 nginx/caddy sidecar
+    # ports:
+    #   - "8080:80"
+
+  # 可选: 用 Caddy 提供 HTTP 订阅访问
+  # caddy:
+  #   image: caddy:alpine
+  #   container_name: sub-caddy
+  #   restart: unless-stopped
+  #   ports:
+  #     - "9090:80"
+  #   volumes:
+  #     - ./output:/srv
+  #     - ./Caddyfile:/etc/caddy/Caddyfile
