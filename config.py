@@ -174,6 +174,82 @@ UPSTREAM_SOURCES = [
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mlabalabala/v2ray-node/main/nodefree_nodes_ori.txt",
         "format": "v2ray",
     },
+    # --- 第二批补充：高 star / 高产出活跃源（15 个，2026-12 实测验证） ---
+    {
+        "name": "ermaozi/get_subscribe(clash)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/clash.yml",
+        "format": "clash",
+    },
+    {
+        "name": "ermaozi/get_subscribe(v2ray)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "AzadNetCH/Clash(main)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "AzadNetCH/Clash(hy)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet_hy.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "AzadNetCH/Clash(iOS)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet_iOS.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "Barabama/FreeNodes(clashmeta.txt)",
+        "url": "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashmeta.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "Barabama/FreeNodes(nodev2ray.txt)",
+        "url": "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/nodev2ray.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "snakem982/proxypool(clash-meta-2)",
+        "url": "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta-2.yaml",
+        "format": "clash",
+    },
+    {
+        "name": "snakem982/proxypool(v2ray-2)",
+        "url": "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/v2ray-2.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "mfbpn/mfbpn_nodes(Eternity-plain)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mfbpn/mfbpn_nodes/main/Eternity",
+        "format": "v2ray",
+    },
+    {
+        "name": "licheng527/Free-servers",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/licheng527/Free-servers/main/README.md",
+        "format": "v2ray",
+    },
+    {
+        "name": "junjun266/FreeProxyGo",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/junjun266/FreeProxyGo/main/README.md",
+        "format": "v2ray",
+    },
+    {
+        "name": "nodesradar/leidahub(v2ray)",
+        "url": "https://leidahub.top/v2ray.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "nodesradar/nodesradar-zh(README)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/nodesradar/nodesradar-zh/main/README.md",
+        "format": "v2ray",
+    },
+    {
+        "name": "TG-NAV/clashnode(README)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/TG-NAV/clashnode/main/README.md",
+        "format": "v2ray",
+    },
 ]
 
 # ============ 测速配置 ============
@@ -196,6 +272,16 @@ TEST_RETRIES = 2
 MAX_LATENCY_MS = 5000
 # 节点存活率最低要求（0-1），低于此值的节点剔除
 MIN_SURVIVAL_RATE = 0.5
+
+# ============ 源质量分级调度 ============
+# 机制：前 TIER_RECALC_EVERY 轮全量暖机；此后每 10 轮自动运行后按「近期平均存活
+# 产出 × 抓取成功率」重新分级——前 TOP_K_ALWAYS_SCAN 名每轮（6 小时）扫描，
+# 其余降权延长扫描间隔，无产出源仅按最长间隔轮询以便复活检测。
+TOP_K_ALWAYS_SCAN = 15      # 质量得分前 15 名：每轮扫描（每 6 小时）
+TIER_RECALC_EVERY = 10      # 每 10 轮自动运行后重新分级
+POOR_SCAN_INTERVAL = 4      # 前 15 名之外有存活产出的源：每 4 轮扫描一次（24 小时）
+DEAD_SCAN_INTERVAL = 10     # 无存活产出/抓取失败的源：每 10 轮扫描一次（60 小时）
+QUALITY_HISTORY_RUNS = 10   # 质量评估回看窗口（轮）
 
 # ============ 去重配置 ============
 # 去重方式: fingerprint (server:port:protocol) 或 full (完整配置hash)

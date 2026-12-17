@@ -531,13 +531,21 @@ def parse_content(content: str, fmt: str = "auto") -> list[Node]:
         return parse_v2ray_content(content)
 
 
-def fetch_all() -> list[Node]:
-    """抓取所有上游源，返回合并节点列表"""
+def fetch_all(scan_filter: set | None = None) -> list[Node]:
+    """
+    抓取上游源，返回合并节点列表。
+    scan_filter: 本轮需扫描的源名称集合；None 表示全量扫描。
+                 （源质量分级调度：低质量源降权后按间隔轮询）
+    """
     all_nodes = []
+    tier_skipped = 0
     for src in UPSTREAM_SOURCES:
         name = src["name"]
         url = src["url"]
         fmt = src["format"]
+        if scan_filter is not None and name not in scan_filter:
+            tier_skipped += 1
+            continue
         print(f"[FETCH] {name} -> {url[:80]}...")
         try:
             content = fetch_url(url)
@@ -551,6 +559,8 @@ def fetch_all() -> list[Node]:
             all_nodes.extend(nodes)
         except Exception as e:
             print(f"  [ERROR] {e}")
+    if scan_filter is not None and tier_skipped:
+        print(f"[TIER] 本轮降权跳过 {tier_skipped} 个低质量源（按间隔轮询中）")
     print(f"\n总计抓取: {len(all_nodes)} 个节点（去重前）")
     return all_nodes
 

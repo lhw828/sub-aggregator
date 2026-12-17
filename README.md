@@ -9,7 +9,7 @@
 <br>
 
 [![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)](#-快速开始)
-[![Sources](https://img.shields.io/badge/上游源-33%2B-green)](#-上游订阅源)
+[![Sources](https://img.shields.io/badge/上游源-48-green)](#-上游订阅源)
 [![Formats](https://img.shields.io/badge/格式-Clash%20·%20V2Ray%20·%20sing--box-orange)](#-输出格式)
 [![Auto-Update](https://img.shields.io/badge/自动更新-每6小时-blue?logo=githubactions)](#-部署方式)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](#-免责声明)
@@ -20,10 +20,11 @@
 
 ## ✨ 特性
 
-- **多源聚合** — 内置 33+ 活跃上游源，支持一键增删
+- **多源聚合** — 内置 48 个活跃上游源（全部实测验证），支持一键增删
 - **多格式解析** — 自动识别并解析 `Clash YAML` / `V2Ray base64` / 明文链接，支持 `vmess` `vless` `trojan` `ss` `hysteria2` 等协议
 - **指纹去重** — 基于 `protocol://server:port` 唯一标识，合并时剔除重复节点
 - **死链清理** — TCP 连通 + TLS 握手 + 协议级探测，三层检测剔除失效节点
+- **质量分级调度** — 每 10 轮自动评估各源存活产出：**质量前 15 名每轮（6 小时）扫描**，低质量源自动降权、延长扫描间隔（4/10 轮），死源定期复活检测
 - **质量排序** — 综合「历史存活率 + 实测延迟」双维度排序，越稳定越快越靠前
 - **地区分组** — 自动从节点名识别国家/地区旗标，生成地区策略组
 - **自动选优** — 内置 `url-test` 策略组，客户端每 5 分钟实测并自动切换最快节点
@@ -43,6 +44,25 @@
    33+ 上游源                                          Clash / V2Ray / sing-box
    多镜像加速                                          + 历史存活率快照
 ```
+
+---
+
+## 🧭 源质量分级调度
+
+```
+ 前 10 轮（暖机期）      全量扫描 48 个源，累积各源「抓取量/存活量」到 source_stats.json
+        │
+        ▼ 每 10 轮自动运行后重新分级（质量分 = 近期平均存活产出 × 抓取成功率）
+        │
+ ┌──────┴───────────────────────────────┐
+ │ 质量前 15 名                          │ 每轮扫描（6 小时/次，始终最新）
+ │ 其余有存活产出                        │ 每 4 轮扫描一次（降权，24 小时/次）
+ │ 无存活产出 / 抓取失败                 │ 每 10 轮扫描一次（60 小时/次，留复活窗口）
+ └──────────────────────────────────────┘
+        │ 新增源无历史数据 → 立即扫描收集
+```
+
+分级结果持久化在 `output/source_stats.json`（随仓库提交），跨轮次生效；本地运行同样参与统计。
 
 ---
 
@@ -126,13 +146,17 @@ docker compose up -d
 
 | 参数 | 说明 | 默认值 |
 |:---|:---|:---|
-| `UPSTREAM_SOURCES` | 上游订阅源列表 | 33 个源 |
+| `UPSTREAM_SOURCES` | 上游订阅源列表 | 48 个源 |
 | `FETCH_INTERVAL_HOURS` | 聚合间隔（小时） | `6` |
-| `TEST_CONCURRENCY` | 测速并发线程数 | `120` |
-| `MAX_TEST_NODES` | 单轮最大测速节点数（超出按协议均匀抽样） | `2000` |
+| `TEST_CONCURRENCY` | 测速并发线程数 | `40` |
+| `MAX_TEST_NODES` | 单轮最大测速节点数（`0` = 全测） | `0` |
 | `TCP_TIMEOUT` / `PROXY_TIMEOUT` | TCP / 代理探测超时（秒） | `2.5 / 6` |
 | `SORT_MODE` | 排序方式 `latency` `availability` `combined` | `combined` |
 | `DEDUP_MODE` | 去重方式 `fingerprint` `full` | `fingerprint` |
+| `TOP_K_ALWAYS_SCAN` | 质量前 K 名每轮扫描 | `15` |
+| `TIER_RECALC_EVERY` | 每 N 轮自动运行后重新分级 | `10` |
+| `POOR_SCAN_INTERVAL` | 降权源扫描间隔（轮） | `4` |
+| `DEAD_SCAN_INTERVAL` | 无产出源扫描间隔（轮） | `10` |
 | `FETCH_PROXY` | 抓取上游时使用的代理（留空直连） | `""` |
 
 ### 增删上游源
@@ -154,7 +178,7 @@ docker compose up -d
 > 涵盖 GitHub 仓库直链与 jsDelivr / CDN 镜像，均为公开免费资源，程序会自动尝试多镜像变体。
 
 <details>
-<summary><b>点击展开 33 个内置源（全部经实测验证）</b></summary>
+<summary><b>点击展开 48 个内置源（全部经实测验证）</b></summary>
 
 **用户原始需求中仍有效（13 条）**
 
@@ -170,7 +194,7 @@ docker compose up -d
 | `mahdibland/V2RayAggregator`（sub_merge_base64.txt） | v2ray | 4515 |
 | `mfbpn/mfbpn_nodes`（base64 + Eternity.yaml） | v2ray + clash | 1126 / 1135 |
 
-**补充活跃源（20 条）**
+**第一批补充活跃源（20 条）**
 
 | 源 | 格式 | 实测节点 |
 |:---|:---:|:---:|
@@ -184,7 +208,21 @@ docker compose up -d
 | `mlabalabala/v2ray-node`（4 个文件） | clash + v2ray | 11 / 10 / 30 / 30 |
 | `Pawdroid/Free-servers`（sub） | v2ray | 16 |
 
-> 已失效并移除：NoMoreWalls、Epodonios、soroushmirzaei、MhdiTaheri/V2rayHub、barry-far、wzzemm、aaronpxf、rxsweet、mksshare、ermaozi、openRunner、aiboboxx、vpei 等（仓库删除/改名/迁移，原链接 404）。
+**第二批补充：高 star / 高产出活跃源（15 条）**
+
+| 源 | 格式 | 实测节点 |
+|:---|:---:|:---:|
+| `ermaozi/get_subscribe`（clash.yml + v2ray.txt） | clash + v2ray | 443 / 460 |
+| `AzadNetCH/Clash`（main / hy / iOS） | v2ray × 3 | 1366 / 214 / 6 |
+| `Barabama/FreeNodes`（clashmeta.txt + nodev2ray.txt） | v2ray × 2 | 2167 / 3487 |
+| `snakem982/proxypool`（clash-meta-2 + v2ray-2） | clash + v2ray | 86 / 64 |
+| `mfbpn/mfbpn_nodes`（Eternity） | v2ray | 1124 |
+| `nodesradar`（leidahub.top + README） | v2ray × 2 | 500 / 35 |
+| `licheng527/Free-servers`（README） | v2ray | 33 |
+| `junjun266/FreeProxyGo`（README） | v2ray | 33 |
+| `TG-NAV/clashnode`（README） | v2ray | 98 |
+
+> 已失效并移除：NoMoreWalls、Epodonios、soroushmirzaei、MhdiTaheri/V2rayHub、barry-far、wzzemm、aaronpxf、rxsweet、mksshare、ermaozi01/free_clash_vpn、openRunner、aiboboxx、vpei 等（仓库删除/改名/迁移，原链接 404）。
 
 </details>
 

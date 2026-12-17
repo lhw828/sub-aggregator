@@ -9,10 +9,11 @@ import time
 import signal
 from datetime import datetime, timezone
 
-from config import FETCH_INTERVAL_HOURS
+from config import FETCH_INTERVAL_HOURS, UPSTREAM_SOURCES
 from fetcher import fetch_all
 from tester import deduplicate, test_all_nodes
 from generator import write_output
+from quality import load_stats, decide_scan, update_stats, save_stats
 
 
 running = True
@@ -30,10 +31,19 @@ def run_once():
     print(f"  订阅聚合器 - {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"{'='*60}")
 
+    # 0. 源质量分级调度：决定本轮扫描哪些源
+    stats = load_stats()
+    scan_set, intervals = decide_scan(stats)
+    if scan_set is None:
+        print(f"[TIER] 第 {stats.get('run_count', 0) + 1} 轮（暖机期/未分级）：全量扫描 {len(UPSTREAM_SOURCES)} 个源")
+    else:
+        print(f"[TIER] 第 {stats.get('run_count', 0) + 1} 轮（分级调度）：本轮扫描 {len(scan_set)}/{len(UPSTREAM_SOURCES)} 个源")
+
     # 1. 抓取上游
-    nodes = fetch_all()
+    nodes = fetch_all(scan_filter=scan_set)
     if not nodes:
         print("[ERROR] 未抓取到任何节点")
+        save_stats(stats)
         return False
 
     # 2. 去重
@@ -55,7 +65,23 @@ def run_once():
         write_output(nodes)
     except Exception as e:
         print(f"[ERROR] 生成输出失败: {e}")
+        save_stats(stats)
         return False
+
+    # 5. 更新源质量统计（每 10 轮自动重新分级）
+    run_entry = {}
+    for n in nodes:
+        src = n.source or "unknown"
+        e = run_entry.setdefault(src, {"fetched": 0, "alive": 0})
+        e["fetched"] += 1
+        if n.alive and n.latency > 0:
+            e["alive"] += 1
+    tiers = update_stats(stats, run_entry)
+    save_stats(stats)
+    if tiers:
+        always = sum(1 for iv in tiers.values() if iv == 1)
+        print(f"[TIER] 已完成第 {stats['run_count']} 轮重新分级：{always} 个高质量源每轮扫描，"
+              f"其余按降权间隔轮询")
 
     # 统计
     alive = sum(1 for n in nodes if n.alive and n.latency > 0)
