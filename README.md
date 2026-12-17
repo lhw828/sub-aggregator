@@ -154,20 +154,37 @@ docker compose up -d
 > 涵盖 GitHub 仓库直链与 jsDelivr / CDN 镜像，均为公开免费资源，程序会自动尝试多镜像变体。
 
 <details>
-<summary><b>点击展开 33 个内置源</b></summary>
+<summary><b>点击展开 33 个内置源（全部经实测验证）</b></summary>
 
-| 源 | 类型 |
-|:---|:---|
-| `0xJins/x.sub` · `rxsweet/proxies` · `mksshare` · `mfbpn/proxy-minging` | 用户指定 |
-| `ripaojiedian/freenode` · `passcro` · `jwy2008/clash` · `ronghuaxueleng/get_v2` | 用户指定 |
-| `imohammadkhalili/V2RAY` · `ermaozi01/free_clash_vpn` · `itxve/fetch-clash-node` | 用户指定 |
-| `openRunner/clash-freenode` · `imyaoxp/clashnode` · `mahdibland/V2RayAggregator` | 用户指定 |
-| `barry-far/V2ray-Configs` · `mfbpn/mfbpn_nodes` | 用户指定 |
-| `Ruk1ng001/freeSub` · `Au1rxx/free-vpn-subscriptions` · `NoMoreWalls` | 补充活跃源 |
-| `Epodonios/v2ray-configs` · `soroushmirzaei`(trojan/vless/vmess) | 补充活跃源 |
-| `MhdiTaheri/V2rayHub` · `aaronpxf/clashfree` · `mtdx/v2rayConfig` | 补充活跃源 |
-| `wzzemm/raw` · `Fr33TnT/tnb` · `Surfsb0t/MyScripts` · `peonbigd` | 补充活跃源 |
-| `mahdibland/ShadowsocksAggregator` · `sprintbd/proxy-v2` | 补充活跃源 |
+**用户原始需求中仍有效（13 条）**
+
+| 源 | 格式 | 实测节点 |
+|:---|:---:|:---:|
+| `0xJins/x.sub`（sub.txt / sub3.txt / trial.yaml） | v2ray × 2 + clash | 63 / 73 / 690 |
+| `ripaojiedian/freenode`（sub / clash） | v2ray + clash | 3 / 15 |
+| `zhangkaiitugithub/passcro`（speednodes.yaml） | clash | 5 |
+| `jwy2008/clash`（data/clash.yaml） | clash | 3 |
+| `imohammadkhalili/V2RAY`（Mkhalili） | v2ray | 32 |
+| `itxve/fetch-clash-node`（node/merge.yaml） | clash | 84 |
+| `imyaoxp/clashnode`（sub_merge_yaml.yml） | clash | 456 |
+| `mahdibland/V2RayAggregator`（sub_merge_base64.txt） | v2ray | 4515 |
+| `mfbpn/mfbpn_nodes`（base64 + Eternity.yaml） | v2ray + clash | 1126 / 1135 |
+
+**补充活跃源（20 条）**
+
+| 源 | 格式 | 实测节点 |
+|:---|:---:|:---:|
+| `anaer/Sub`（clash.yaml） | clash | 2465 |
+| `Barabama/FreeNodes`（clashmeta/nodev2ray × yaml+txt） | clash + v2ray | 1667 / 1583 / 2167 / 3200 |
+| `Au1rxx/free-vpn-subscriptions`（clash + v2ray-b64） | clash + v2ray | 1937 / 1937 |
+| `yy1588133/proxy-pool`（clash + v2ray） | clash + v2ray | 907 / 891 |
+| `Ruk1ng001/freeSub`（clash + v2ray） | clash + v2ray | 316 / 58 |
+| `free18/v2ray`（v.txt + c.yaml） | v2ray + clash | 384 / 384 |
+| `mahdibland/ShadowsocksAggregator`（Eternity + Air） | v2ray × 2 | 200 / 61 |
+| `mlabalabala/v2ray-node`（4 个文件） | clash + v2ray | 11 / 10 / 30 / 30 |
+| `Pawdroid/Free-servers`（sub） | v2ray | 16 |
+
+> 已失效并移除：NoMoreWalls、Epodonios、soroushmirzaei、MhdiTaheri/V2rayHub、barry-far、wzzemm、aaronpxf、rxsweet、mksshare、ermaozi、openRunner、aiboboxx、vpei 等（仓库删除/改名/迁移，原链接 404）。
 
 </details>
 
