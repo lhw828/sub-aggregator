@@ -2,17 +2,26 @@
 订阅聚合器 - 配置文件
 """
 
-# ============ 上游订阅源 ============
-# 注意：以下路径均经过 2026-12 实测验证可正常抓取并解析。
-# 许多原仓库（NoMoreWalls / Epodonios / soroushmirzaei / MhdiTaheri /
-# barry-far / wzzemm / aaronpxf / rxsweet / mksshare / ermaozi / 等）已删除、
-# 改名或迁移，原链接 404，已替换为当前有效的等价源。
+# ============ 上游订阅源（33 个，全部经 2026-12 实测验证可抓取、可解析） ============
+# 说明：许多原仓库（NoMoreWalls / Epodonios / soroushmirzaei / MhdiTaheri /
+# barry-far / wzzemm / aaronpxf / rxsweet / mksshare / ermaozi / openRunner /
+# aiboboxx / vpei 等）已删除、改名或迁移，原链接 404，已替换为当前有效源。
 UPSTREAM_SOURCES = [
-    # --- 用户原始需求中仍有效的源（已修正路径/分支） ---
+    # --- 用户原始需求中仍有效的源（已修正路径/分支/文件名） ---
     {
-        "name": "0xJins/x.sub",
+        "name": "0xJins/x.sub(sub)",
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xJins/x.sub/main/sub.txt",
         "format": "v2ray",
+    },
+    {
+        "name": "0xJins/x.sub(sub3)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xJins/x.sub/main/sub3.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "0xJins/x.sub(trial)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xJins/x.sub/main/trial.yaml",
+        "format": "clash",
     },
     {
         "name": "ripaojiedian/freenode(sub)",
@@ -59,7 +68,12 @@ UPSTREAM_SOURCES = [
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mfbpn/mfbpn_nodes/main/sub/sub_merge_base64.txt",
         "format": "v2ray",
     },
-    # --- 补充的当前活跃源 ---
+    {
+        "name": "mfbpn/mfbpn_nodes(Eternity)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mfbpn/mfbpn_nodes/main/Eternity.yaml",
+        "format": "clash",
+    },
+    # --- 补充的当前活跃源（20 个） ---
     {
         "name": "Ruk1ng001/freeSub(clash)",
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/clash.yaml",
@@ -71,9 +85,14 @@ UPSTREAM_SOURCES = [
         "format": "v2ray",
     },
     {
-        "name": "Au1rxx/free-vpn-subscriptions",
+        "name": "Au1rxx/free-vpn-subscriptions(clash)",
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/clash.yaml",
         "format": "clash",
+    },
+    {
+        "name": "Au1rxx/free-vpn-subscriptions(v2ray)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
+        "format": "v2ray",
     },
     {
         "name": "yy1588133/proxy-pool(clash)",
@@ -96,8 +115,63 @@ UPSTREAM_SOURCES = [
         "format": "clash",
     },
     {
-        "name": "mahdibland/ShadowsocksAggregator",
+        "name": "mahdibland/ShadowsocksAggregator(Eternity)",
         "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "mahdibland/ShadowsocksAggregator(EternityAir)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/EternityAir.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "anaer/Sub",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml",
+        "format": "clash",
+    },
+    {
+        "name": "Pawdroid/Free-servers",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+        "format": "v2ray",
+    },
+    {
+        "name": "Barabama/FreeNodes(clashmeta.yaml)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/clashmeta.yaml",
+        "format": "clash",
+    },
+    {
+        "name": "Barabama/FreeNodes(nodev2ray.yaml)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodev2ray.yaml",
+        "format": "clash",
+    },
+    {
+        "name": "Barabama/FreeNodes(clashmeta.txt)",
+        "url": "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashmeta.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "Barabama/FreeNodes(nodev2ray.txt)",
+        "url": "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/nodev2ray.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "mlabalabala/v2ray-node(clash_more_group)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mlabalabala/v2ray-node/main/clash_more_group.txt",
+        "format": "clash",
+    },
+    {
+        "name": "mlabalabala/v2ray-node(nodefree4clash)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mlabalabala/v2ray-node/main/nodefree4clash.txt",
+        "format": "clash",
+    },
+    {
+        "name": "mlabalabala/v2ray-node(nodefree_mod)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mlabalabala/v2ray-node/main/nodefree_nodes_mod.txt",
+        "format": "v2ray",
+    },
+    {
+        "name": "mlabalabala/v2ray-node(nodefree_ori)",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mlabalabala/v2ray-node/main/nodefree_nodes_ori.txt",
         "format": "v2ray",
     },
 ]
@@ -112,10 +186,10 @@ PROXY_TIMEOUT = 6
 # 并发测速线程数（按要求调低并行，避免过载；配合更长的轮次时间上限尽量全测）
 TEST_CONCURRENCY = 40
 # 单轮测速最长等待（秒），超时后保留已完成结果继续
-TCP_ROUND_DEADLINE = 600
-PROXY_ROUND_DEADLINE = 600
-# 每轮最多测速的节点数（设大以尽量全部进入测速；超出仍按协议均匀抽样兜底）
-MAX_TEST_NODES = 6000
+TCP_ROUND_DEADLINE = 1800
+PROXY_ROUND_DEADLINE = 1800
+# 每轮最多测速的节点数；0 = 不限制，全部节点进入测速
+MAX_TEST_NODES = 0
 # 每个节点测速重试次数
 TEST_RETRIES = 2
 # 最低存活延迟阈值（毫秒），超过视为不可用
