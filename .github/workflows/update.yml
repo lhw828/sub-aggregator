@@ -29,12 +29,13 @@ jobs:
         run: |
           git config user.name "SubAggregator Bot"
           git config user.email "bot@subaggregator.local"
-          git add output/
+          git checkout -- . 2>/dev/null || true
+          git add -f output/clash.yaml output/v2ray.txt output/singbox.json output/history.json 2>/dev/null || true
           if git diff --staged --quiet; then
-            echo "No changes"
+            echo "No output changes"
           else
             git commit -m "auto-update: $(date -u +%Y-%m-%d-%H%M)"
-            git push
+            git push origin HEAD:main
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

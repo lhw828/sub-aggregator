@@ -4,6 +4,4 @@ __pycache__/
 *.pyo
 .env
 
-# 输出由程序生成
-output/
-!output/.gitkeep
+# 输出目录保留（Actions 推送需要）
