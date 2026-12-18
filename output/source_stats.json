@@ -1,7 +1,11 @@
 {
- "run_count": 5,
+ "run_count": 6,
  "sources": {
   "0xJins/x.sub(sub)": [
+   {
+    "fetched": 1,
+    "alive": 0
+   },
    {
     "fetched": 1,
     "alive": 0
@@ -43,9 +47,17 @@
    {
     "fetched": 1,
     "alive": 0
+   },
+   {
+    "fetched": 1,
+    "alive": 0
    }
   ],
   "0xJins/x.sub(trial)": [
+   {
+    "fetched": 524,
+    "alive": 56
+   },
    {
     "fetched": 524,
     "alive": 56
@@ -87,6 +99,10 @@
    {
     "fetched": 1,
     "alive": 1
+   },
+   {
+    "fetched": 1,
+    "alive": 1
    }
   ],
   "ripaojiedian/freenode(clash)": [
@@ -109,9 +125,17 @@
    {
     "fetched": 15,
     "alive": 14
+   },
+   {
+    "fetched": 15,
+    "alive": 14
    }
   ],
   "passcro": [
+   {
+    "fetched": 5,
+    "alive": 3
+   },
    {
     "fetched": 5,
     "alive": 3
@@ -153,9 +177,17 @@
    {
     "fetched": 3,
     "alive": 0
+   },
+   {
+    "fetched": 3,
+    "alive": 0
    }
   ],
   "imohammadkhalili/V2RAY": [
+   {
+    "fetched": 25,
+    "alive": 2
+   },
    {
     "fetched": 25,
     "alive": 2
@@ -197,6 +229,10 @@
    {
     "fetched": 71,
     "alive": 3
+   },
+   {
+    "fetched": 71,
+    "alive": 3
    }
   ],
   "imyaoxp/clashnode": [
@@ -211,6 +247,10 @@
    {
     "fetched": 394,
     "alive": 55
+   },
+   {
+    "fetched": 394,
+    "alive": 54
    },
    {
     "fetched": 394,
@@ -241,6 +281,10 @@
    {
     "fetched": 4076,
     "alive": 1026
+   },
+   {
+    "fetched": 4111,
+    "alive": 1036
    }
   ],
   "mfbpn/mfbpn_nodes(base64)": [
@@ -259,6 +303,10 @@
    {
     "fetched": 785,
     "alive": 65
+   },
+   {
+    "fetched": 784,
+    "alive": 66
    },
    {
     "fetched": 784,
@@ -285,6 +333,10 @@
    {
     "fetched": 104,
     "alive": 84
+   },
+   {
+    "fetched": 104,
+    "alive": 84
    }
   ],
   "Au1rxx/free-vpn-subscriptions(clash)": [
@@ -307,6 +359,10 @@
    {
     "fetched": 815,
     "alive": 801
+   },
+   {
+    "fetched": 716,
+    "alive": 702
    }
   ],
   "yy1588133/proxy-pool(clash)": [
@@ -329,6 +385,10 @@
    {
     "fetched": 425,
     "alive": 382
+   },
+   {
+    "fetched": 419,
+    "alive": 374
    }
   ],
   "free18/v2ray(v2ray)": [
@@ -350,6 +410,10 @@
    }
   ],
   "mahdibland/ShadowsocksAggregator(EternityAir)": [
+   {
+    "fetched": 61,
+    "alive": 0
+   },
    {
     "fetched": 61,
     "alive": 0
@@ -391,6 +455,10 @@
    {
     "fetched": 1090,
     "alive": 331
+   },
+   {
+    "fetched": 1224,
+    "alive": 767
    }
   ],
   "Barabama/FreeNodes(clashmeta.yaml)": [
@@ -413,6 +481,10 @@
    {
     "fetched": 769,
     "alive": 620
+   },
+   {
+    "fetched": 727,
+    "alive": 572
    }
   ],
   "Barabama/FreeNodes(nodev2ray.yaml)": [
@@ -435,6 +507,10 @@
    {
     "fetched": 235,
     "alive": 199
+   },
+   {
+    "fetched": 207,
+    "alive": 169
    }
   ],
   "Barabama/FreeNodes(clashmeta.txt)": [
@@ -457,6 +533,10 @@
    {
     "fetched": 335,
     "alive": 220
+   },
+   {
+    "fetched": 327,
+    "alive": 211
    }
   ],
   "Barabama/FreeNodes(nodev2ray.txt)": [
@@ -479,9 +559,17 @@
    {
     "fetched": 167,
     "alive": 137
+   },
+   {
+    "fetched": 206,
+    "alive": 134
    }
   ],
   "mlabalabala/v2ray-node(clash_more_group)": [
+   {
+    "fetched": 3,
+    "alive": 2
+   },
    {
     "fetched": 3,
     "alive": 2
@@ -523,9 +611,17 @@
    {
     "fetched": 8,
     "alive": 0
+   },
+   {
+    "fetched": 8,
+    "alive": 0
    }
   ],
   "mlabalabala/v2ray-node(nodefree_mod)": [
+   {
+    "fetched": 12,
+    "alive": 6
+   },
    {
     "fetched": 12,
     "alive": 6
@@ -567,6 +663,10 @@
    {
     "fetched": 5,
     "alive": 3
+   },
+   {
+    "fetched": 5,
+    "alive": 4
    }
   ],
   "AzadNetCH/Clash(main)": [
@@ -589,6 +689,10 @@
    {
     "fetched": 194,
     "alive": 142
+   },
+   {
+    "fetched": 167,
+    "alive": 112
    }
   ],
   "snakem982/proxypool(v2ray-2)": [
@@ -613,6 +717,10 @@
    {
     "fetched": 1,
     "alive": 1
+   },
+   {
+    "fetched": 3,
+    "alive": 3
    }
   ],
   "nodesradar/leidahub(v2ray)": [
@@ -635,6 +743,10 @@
    {
     "fetched": 38,
     "alive": 25
+   },
+   {
+    "fetched": 41,
+    "alive": 28
    }
   ],
   "snakem982/proxypool(clash-meta-2)": [
@@ -649,9 +761,17 @@
    {
     "fetched": 36,
     "alive": 36
+   },
+   {
+    "fetched": 44,
+    "alive": 44
    }
   ],
   "Pawdroid/Free-servers": [
+   {
+    "fetched": 1,
+    "alive": 1
+   },
    {
     "fetched": 1,
     "alive": 1
